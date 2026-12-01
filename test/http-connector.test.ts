@@ -3,6 +3,13 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathKey } from "../src/claims.js";
 import { httpConnector } from "../src/connectors/http.js";
+import { AuthorizationStore } from "../src/etsi119478/store.js";
+
+const runtime = {
+    authorizations: new AuthorizationStore(),
+    callbackUrl: "https://gw.example/callback",
+    now: () => new Date(),
+};
 
 let server: Server;
 let url: string;
@@ -24,11 +31,16 @@ const query = {
     subject: { sub: "u-1" },
     claims: [["name"], ["age"]],
     session: "s-1",
+    request: {
+        session: "s-1",
+        credential_configuration_id: "c",
+        identity: { iss: "https://as.example", sub: "u-1", token_claims: {} },
+    },
 };
 
 describe("http connector", () => {
     it("refuses plain HTTP unless allowed", () => {
-        expect(() => httpConnector("s", { url })).toThrow(/https/);
+        expect(() => httpConnector("s", { url }, runtime)).toThrow(/https/);
     });
 
     it("returns only requested claims", async () => {
@@ -43,10 +55,11 @@ describe("http connector", () => {
                 ],
             }),
         });
-        const result = await httpConnector("s", {
-            url,
-            allowHttp: true,
-        }).query(query);
+        const result = await httpConnector(
+            "s",
+            { url, allowHttp: true },
+            runtime,
+        ).query(query);
         expect(result.values).toEqual({ [pathKey(["name"])]: "Erika" });
         expect(result.retrievedAt.toISOString()).toBe(
             "2026-12-01T10:00:00.000Z",
@@ -54,7 +67,7 @@ describe("http connector", () => {
     });
 
     it("rejects error statuses, invalid bodies and oversized answers", async () => {
-        const connector = httpConnector("s", { url, allowHttp: true });
+        const connector = httpConnector("s", { url, allowHttp: true }, runtime);
         answer = () => ({ status: 500, body: "{}" });
         await expect(connector.query(query)).rejects.toThrow(/500/);
         answer = () => ({ status: 200, body: '{"found":true}' });

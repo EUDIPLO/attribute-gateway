@@ -63,6 +63,7 @@ describe("Gateway", () => {
             kind: "claims",
             claims: { address: { locality: "Köln" } },
             sources: { "address.locality": "a" },
+            verified: {},
         });
         expect(evidence.records).toHaveLength(1);
         expect(evidence.records[0]).toMatchObject({
@@ -160,6 +161,7 @@ describe("Gateway", () => {
             kind: "claims",
             claims: {},
             sources: {},
+            verified: {},
         });
     });
 
