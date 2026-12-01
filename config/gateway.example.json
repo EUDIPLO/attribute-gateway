@@ -1,0 +1,67 @@
+{
+    "sources": {
+        "population-register": {
+            "connector": "mock",
+            "subject": {
+                "from": "credential",
+                "credentialId": "pid",
+                "claims": [["family_name"], ["given_name"], ["birthdate"]]
+            },
+            "options": {
+                "records": {
+                    "Mustermann|Erika|1964-08-12": {
+                        "address": {
+                            "street_address": "Heidestraße 17",
+                            "locality": "Köln",
+                            "postal_code": "51147"
+                        }
+                    }
+                }
+            }
+        },
+        "university": {
+            "connector": "mock",
+            "subject": {
+                "from": "credential",
+                "credentialId": "pid",
+                "claims": [["family_name"], ["given_name"], ["birthdate"]]
+            },
+            "options": {
+                "ageSeconds": 3600,
+                "records": {
+                    "Mustermann|Erika|1964-08-12": {
+                        "degree": "MSc Computer Science",
+                        "awarded": "1990-07-01"
+                    }
+                }
+            }
+        }
+    },
+    "credentials": {
+        "residence": {
+            "claims": [
+                {
+                    "path": ["address"],
+                    "sources": ["population-register"],
+                    "maxAgeSeconds": 86400
+                }
+            ]
+        },
+        "diploma": {
+            "deferInterval": 60,
+            "claims": [
+                {
+                    "path": ["degree"],
+                    "sources": ["university"],
+                    "maxAgeSeconds": 604800,
+                    "onMissing": "defer"
+                },
+                {
+                    "path": ["awarded"],
+                    "sources": ["university"],
+                    "onMissing": "defer"
+                }
+            ]
+        }
+    }
+}
