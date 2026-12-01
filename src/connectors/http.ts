@@ -8,9 +8,8 @@
  */
 import { z } from "zod";
 import { pathKey } from "../claims.js";
+import { parseJson, readCapped } from "../http.js";
 import type { Connector, ConnectorFactory } from "./connector.js";
-
-const MAX_RESPONSE_BYTES = 1024 * 1024;
 
 const HttpOptionsSchema = z.object({
     url: z.url(),
@@ -33,24 +32,6 @@ const HttpAnswerSchema = z.object({
         )
         .default([]),
 });
-
-async function readCapped(
-    response: Response,
-    sourceId: string,
-): Promise<string> {
-    const tooLarge = () => new Error(`source "${sourceId}" answer too large`);
-    if (Number(response.headers.get("content-length")) > MAX_RESPONSE_BYTES) {
-        throw tooLarge();
-    }
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    for await (const chunk of response.body ?? []) {
-        size += chunk.byteLength;
-        if (size > MAX_RESPONSE_BYTES) throw tooLarge();
-        chunks.push(chunk);
-    }
-    return Buffer.concat(chunks).toString("utf8");
-}
 
 function resolveHeader(sourceId: string, value: string): string {
     if (!value.startsWith("env:")) return value;
@@ -94,8 +75,10 @@ export const httpConnector: ConnectorFactory = (sourceId, options) => {
                     `source "${sourceId}" answered ${response.status}`,
                 );
             }
-            const raw = await readCapped(response, sourceId);
-            const answer = HttpAnswerSchema.safeParse(JSON.parse(raw));
+            const raw = await readCapped(response, `source "${sourceId}"`);
+            const answer = HttpAnswerSchema.safeParse(
+                parseJson(raw, `source "${sourceId}"`),
+            );
             if (!answer.success) {
                 throw new Error(
                     `source "${sourceId}" answered an invalid body: ${z.prettifyError(answer.error)}`,

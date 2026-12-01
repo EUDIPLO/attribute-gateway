@@ -22,10 +22,15 @@ if (!apiKey && !allowNoAuth) {
     process.exit(1);
 }
 
+const publicUrl = (
+    process.env.GATEWAY_PUBLIC_URL ?? `http://localhost:${port}`
+).replace(/\/$/, "");
+
 const gateway = new Gateway({
     config: await loadConfig(configFile),
     connectors: builtInConnectors,
     evidence: new JsonLinesEvidenceStore(evidenceFile),
+    runtime: { callbackUrl: `${publicUrl}/callback` },
     onSourceError: (sourceId, error) =>
         log({
             level: "warn",
@@ -38,6 +43,7 @@ const app = createServer({
     gateway,
     apiKey,
     apiKeyHeader: process.env.GATEWAY_API_KEY_HEADER ?? "x-api-key",
+    publicUrl,
     log,
 });
 

@@ -19,6 +19,14 @@ export interface EvidenceRecord {
     claims: string[];
     /** SHA-256 of the source's raw answer, hex. */
     answerDigest?: string;
+    /** `query` (default) or `verify` (ETSI TS 119 478 I2). */
+    operation?: "query" | "verify";
+    /** Per claim path, the verification result URI. */
+    results?: Record<string, string>;
+    /** Provider and authentic source named in the answer. */
+    attestedBy?: { provider: string; authenticSource?: string };
+    /** Why the source gave no usable answer. */
+    error?: string;
 }
 
 export interface EvidenceStore {
