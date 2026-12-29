@@ -1,6 +1,6 @@
 # EUDIPLO Attribute Gateway
 
-A service between [EUDIPLO](https://github.com/EUDIPLO/eudiplo)'s [attribute provider API](https://docs.eudiplo.dev/reference/attribute-provider-api) and the sources that hold the data of a credential: registers, case systems, other authentic sources.
+A service between [EUDIPLO](https://github.com/EUDIPLO/eudiplo)'s [attribute provider API](https://docs.eudiplo.com/reference/attribute-provider-api) and the sources that hold the data of a credential: registers, case systems, other authentic sources.
 
 EUDIPLO calls the gateway when a wallet requests a credential. For each claim of the credential, the gateway tries only the sources permitted for it, in order, until one supplies a value that is recent enough. It records which source answered, when and with what digest, then answers EUDIPLO with the claims, a deferral or an error.
 
@@ -71,7 +71,7 @@ Then set `"attributeProviderId": "gateway"` on each credential configuration the
 
 Each source is called at most once per request, with every claim it is permitted for. A source that errors or times out counts as unavailable, and the next permitted source is tried.
 
-A deferred answer only tells EUDIPLO to wait. Completing the transaction later, with `POST /api/issuer/deferred/{transactionId}/complete`, is up to your case handling; see [Deferred issuance](https://docs.eudiplo.dev/issuance/deferred-issuance).
+A deferred answer only tells EUDIPLO to wait. Completing the transaction later, with `POST /api/issuer/deferred/{transactionId}/complete`, is up to your case handling; see [Deferred issuance](https://docs.eudiplo.com/issuance/deferred-issuance).
 
 ## Connectors
 
@@ -138,7 +138,7 @@ CIR (EU) 2025/1569, as amended by CIR (EU) 2026/1735, has qualified attestation 
 **The person authorises each request.** TS 119 478 uses the OAuth authorization code flow: the person signs in at the authentic source's authorization server, for example with their EUDI Wallet, and the access token carries their identification data. The gateway therefore hosts that step:
 
 1. Your backend asks for a one-time link, with the gateway's API key: `POST /authorizations` with `{ "session": "<EUDIPLO session>", "source": "register", "returnTo": "https://issuer.example/…" }`. The answer is `{ "url": "<gateway>/authorize/…" }`, valid for 10 minutes and usable once. `returnTo` must be on one of the source's `returnToOrigins`.
-2. Send the person to that URL, for example from the page of EUDIPLO's `redirect_to_web` [interactive authorization](https://docs.eudiplo.dev/issuance/interactive-authorization) step. The gateway redirects to the authorization server with PKCE (S256).
+2. Send the person to that URL, for example from the page of EUDIPLO's `redirect_to_web` [interactive authorization](https://docs.eudiplo.com/issuance/interactive-authorization) step. The gateway redirects to the authorization server with PKCE (S256).
 3. The link sets a cookie in the person's browser, and the callback only completes in that browser, so a code obtained elsewhere cannot be attached to this session. After the authorization, the gateway exchanges the code (`private_key_jwt` client authentication, DPoP-bound token) and sends the person to `returnTo` with `authorization=done` or `authorization=failed`. Then complete the web step in EUDIPLO.
 4. When the wallet requests the credential, EUDIPLO calls `/claims` with the same `session`, and the gateway calls Verify or Retrieve with that token.
 

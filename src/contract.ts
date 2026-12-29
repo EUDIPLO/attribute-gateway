@@ -1,6 +1,6 @@
 /**
  * EUDIPLO attribute provider API: the request EUDIPLO sends and the answers
- * it accepts. Mirrors https://docs.eudiplo.dev/reference/attribute-provider-api
+ * it accepts. Mirrors https://docs.eudiplo.com/reference/attribute-provider-api
  */
 import { z } from "zod";
 
